@@ -21,11 +21,8 @@ jobs:
         run: |
           mkdir extracted
           unzip -q Dexa-AI-starter.zip -d extracted
-
           SOURCE="extracted"
-          if [ -f "extracted/settings.gradle.kts" ]; then
-            SOURCE="extracted"
-          else
+          if [ ! -f "$SOURCE/settings.gradle.kts" ]; then
             for dir in extracted/*/; do
               if [ -f "${dir}settings.gradle.kts" ]; then
                 SOURCE="${dir%/}"
@@ -33,18 +30,19 @@ jobs:
               fi
             done
           fi
-
           cp -a "$SOURCE"/. .
           rm -rf extracted
           rm -f Dexa-AI-starter.zip
+          rm -f .github/workflows/build-apk.yml
 
       - name: Save extracted files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          rm -f .github/workflows/build-apk.yml
+          git fetch origin main
+          git reset --hard origin/main
           git add -A
           if ! git diff --cached --quiet; then
             git commit -m "Extract Dexa AI project"
-            git push
+            git push origin main
           fi
